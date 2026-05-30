@@ -2,7 +2,6 @@ import Lenis from '@studio-freight/lenis'
 
 export class Scroll {
   constructor() {
-    this.progress = 0
     this.y = 0
 
     this.lenis = new Lenis({
@@ -11,10 +10,14 @@ export class Scroll {
       smoothWheel: true,
     })
 
-    this.lenis.on('scroll', ({ scroll, progress }) => {
+    this.lenis.on('scroll', ({ scroll }) => {
       this.y = scroll
-      this.progress = progress
     })
+  }
+
+  get progress() {
+    const max = document.body.scrollHeight - window.innerHeight
+    return max > 0 ? this.y / max : 0
   }
 
   tick(time) {

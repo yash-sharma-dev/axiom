@@ -31,7 +31,8 @@ export class ChapterOne {
       positions[i3 + 1] = r * Math.sin(phi) * Math.sin(theta)
       positions[i3 + 2] = r * Math.cos(phi)
 
-      scales[i] = Math.random() * 2 + 0.5
+      const radiusNorm = r / 4.0
+      scales[i] = (1.0 - radiusNorm * 0.7) * (Math.random() * 1.2 + 0.4)
       radii[i]  = r
       phases[i] = Math.random() * Math.PI * 2
     }
