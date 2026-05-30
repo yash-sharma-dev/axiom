@@ -1,13 +1,57 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>axiom_tmp</title>
+    <title>AXIOM</title>
+    <style>
+      *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+      :root {
+        --bg: #000000;
+        --fg: #f0ede6;
+      }
+
+      html, body {
+        background: var(--bg);
+        color: var(--fg);
+        overflow-x: hidden;
+        font-family: 'GeistMono', 'Courier New', monospace;
+      }
+
+      canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+      }
+
+      #scroll-container {
+        position: relative;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .chapter {
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <canvas id="canvas"></canvas>
+
+    <div id="scroll-container">
+      <section class="chapter" id="chapter-1"></section>
+      <section class="chapter" id="chapter-2"></section>
+      <section class="chapter" id="chapter-3"></section>
+      <section class="chapter" id="chapter-4"></section>
+    </div>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
