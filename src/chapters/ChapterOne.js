@@ -7,6 +7,7 @@ const PARTICLE_COUNT = 3000
 export class ChapterOne {
   constructor({ scene, sizes }) {
     this.scene = scene
+    this.sizes = sizes
     this.mesh = null
     this._build(sizes)
   }
@@ -14,46 +15,43 @@ export class ChapterOne {
   _build(sizes) {
     const geometry = new THREE.BufferGeometry()
 
-    const positions = new Float32Array(PARTICLE_COUNT * 3)
-    const scales = new Float32Array(PARTICLE_COUNT)
-    const colors = new Float32Array(PARTICLE_COUNT * 3)
-
-    const color = new THREE.Color()
+    const positions  = new Float32Array(PARTICLE_COUNT * 3)
+    const scales     = new Float32Array(PARTICLE_COUNT)
+    const radii      = new Float32Array(PARTICLE_COUNT)
+    const phases     = new Float32Array(PARTICLE_COUNT)
 
     for (let i = 0; i < PARTICLE_COUNT; i++) {
       const i3 = i * 3
-      const r = Math.random() * 4
+
+      const r     = Math.random() * 4
       const theta = Math.random() * Math.PI * 2
-      const phi = Math.acos(2 * Math.random() - 1)
+      const phi   = Math.acos(2 * Math.random() - 1)
 
       positions[i3]     = r * Math.sin(phi) * Math.cos(theta)
       positions[i3 + 1] = r * Math.sin(phi) * Math.sin(theta)
       positions[i3 + 2] = r * Math.cos(phi)
 
       scales[i] = Math.random() * 2 + 0.5
-
-      color.setHSL(0.6 + Math.random() * 0.1, 0.8, 0.7 + Math.random() * 0.3)
-      colors[i3]     = color.r
-      colors[i3 + 1] = color.g
-      colors[i3 + 2] = color.b
+      radii[i]  = r
+      phases[i] = Math.random() * Math.PI * 2
     }
 
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-    geometry.setAttribute('aScale', new THREE.BufferAttribute(scales, 1))
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+    geometry.setAttribute('aScale',   new THREE.BufferAttribute(scales, 1))
+    geometry.setAttribute('aRadius',  new THREE.BufferAttribute(radii, 1))
+    geometry.setAttribute('aPhase',   new THREE.BufferAttribute(phases, 1))
 
     const material = new THREE.ShaderMaterial({
       vertexShader,
       fragmentShader,
       uniforms: {
-        uTime: { value: 0 },
-        uScroll: { value: 0 },
-        uSize: { value: 30 * sizes.pixelRatio },
+        uTime:           { value: 0 },
+        uScrollProgress: { value: 0 },
+        uSize:           { value: 30 * sizes.pixelRatio },
       },
       transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      vertexColors: true,
+      depthWrite:  false,
+      blending:    THREE.AdditiveBlending,
     })
 
     this.mesh = new THREE.Points(geometry, material)
@@ -62,9 +60,15 @@ export class ChapterOne {
 
   tick({ elapsed, scroll }) {
     const mat = this.mesh.material
+
     mat.uniforms.uTime.value = elapsed
-    mat.uniforms.uScroll.value = scroll.y
-    this.mesh.rotation.y = elapsed * 0.05
+
+    // normalize scroll progress to [0, 0.25] window for chapter one
+    const progress = Math.min(scroll.progress / 0.25, 1.0)
+    mat.uniforms.uScrollProgress.value = progress
+
+    // rotation eases in as chapter emerges
+    this.mesh.rotation.y = elapsed * 0.05 + progress * 0.3
   }
 
   destroy() {
